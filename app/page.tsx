@@ -1,39 +1,90 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { TrendingUp, Calendar, Sparkles, Target } from "lucide-react";
+import { Navbar } from "@/components/Navbar";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 p-8 text-slate-900">
-      <main className="mx-auto max-w-5xl rounded-2xl border border-slate-200 bg-white/90 p-10 shadow-lg">
-        <h1 className="text-4xl font-bold">GrowthPilot AI</h1>
-        <p className="mt-3 text-lg text-slate-600">
-          Autonomous social media growth platform MVP: onboard business, generate weekly content plan,
-          create caption options, and mock performance insights.
-        </p>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100">
+      <Navbar />
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          <Link
-            href="/onboarding"
-            className="rounded-xl border border-blue-500 bg-blue-50 px-6 py-5 text-center font-semibold text-blue-700 hover:bg-blue-100"
-          >
-            Business Onboarding
-          </Link>
-          <Link
-            href="/dashboard"
-            className="rounded-xl border border-green-500 bg-green-50 px-6 py-5 text-center font-semibold text-green-700 hover:bg-green-100"
-          >
-            Weekly Planner + Caption Generator
-          </Link>
+      {/* Hero Section */}
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+        <div className="text-center">
+          <h1 className="text-5xl font-bold text-slate-900 mb-6">
+            GrowthPilot AI
+          </h1>
+          <p className="text-xl text-slate-600 mb-4">
+            Your Autonomous AI Marketing Engine
+          </p>
+          <p className="text-lg text-slate-500 mb-8 max-w-2xl mx-auto">
+            Replace your social media manager with AI-powered content creation, scheduling, and optimization.
+          </p>
+          <div className="flex justify-center space-x-4">
+            <Link href="/onboarding">
+              <Button size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
+                Get Started
+              </Button>
+            </Link>
+            <Link href="/calendar">
+              <Button size="lg" variant="outline">
+                View Planner
+              </Button>
+            </Link>
+          </div>
         </div>
 
-        <section className="mt-10 rounded-xl bg-slate-100 p-5">
-          <h2 className="text-2xl font-semibold">MVP Features Included</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-6 text-slate-700">
-            <li>Business profile capture (URL, industry, audience, product/service)</li>
-            <li>Automated 7-day social media content calendar</li>
-            <li>AI-like caption variations with hashtags + CTA</li>
-            <li>Lightweight performance dashboard mock (CTR/CPC/ROAS)</li>
-          </ul>
-        </section>
+        {/* Features Section */}
+        <div className="mt-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <Card className="text-center">
+            <CardHeader>
+              <TrendingUp className="mx-auto h-12 w-12 text-blue-600 mb-4" />
+              <CardTitle>Business Intelligence</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CardDescription>
+                AI analyzes your business to create personalized growth strategies.
+              </CardDescription>
+            </CardContent>
+          </Card>
+
+          <Card className="text-center">
+            <CardHeader>
+              <Calendar className="mx-auto h-12 w-12 text-green-600 mb-4" />
+              <CardTitle>Weekly Planner</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CardDescription>
+                Automated 7-day content calendars tailored to your audience.
+              </CardDescription>
+            </CardContent>
+          </Card>
+
+          <Card className="text-center">
+            <CardHeader>
+              <Sparkles className="mx-auto h-12 w-12 text-purple-600 mb-4" />
+              <CardTitle>AI Content Generator</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CardDescription>
+                Generate captions, hashtags, and creative ideas instantly.
+              </CardDescription>
+            </CardContent>
+          </Card>
+
+          <Card className="text-center">
+            <CardHeader>
+              <Target className="mx-auto h-12 w-12 text-orange-600 mb-4" />
+              <CardTitle>Ad Optimization</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CardDescription>
+                Optimize ad spend and maximize ROI with AI insights.
+              </CardDescription>
+            </CardContent>
+          </Card>
+        </div>
       </main>
     </div>
   );

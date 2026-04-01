@@ -1,183 +1,134 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import Link from "next/link";
-
-type CampaignInputs = {
-  businessName: string;
-  productDescription: string;
-  tone: string;
-  primaryGoal: string;
-};
-
-const defaultInputs: CampaignInputs = {
-  businessName: "",
-  productDescription: "",
-  tone: "Friendly and upbeat",
-  primaryGoal: "Brand awareness",
-};
-
-function buildCaptionVariations(inputs: CampaignInputs) {
-  if (!inputs.productDescription.trim()) return [];
-
-  const fluid = [
-    `Discover how ${inputs.businessName || "your brand"} can change your day: ${inputs.productDescription}. #MadeForYou #${inputs.primaryGoal.replace(/\s+/g, "")}`,
-    `${inputs.businessName || "A smart choice"}: ${inputs.productDescription} — perfect for ${inputs.primaryGoal.toLowerCase()}. #GrowthPilot #AIContent`,
-    `Boost impact with ${inputs.productDescription} from ${inputs.businessName || "us"}. ${inputs.tone}. #SocialMedia #Marketing`,
-  ];
-
-  return fluid;
-}
-
-function buildWeeklyPlan(inputs: CampaignInputs) {
-  const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-  if (!inputs.productDescription.trim()) return [];
-
-  return weekdays.map((day, idx) => ({
-    day,
-    theme: ["Product Highlight", "User Story", "Behind The Scenes", "How-to", "Offer", "FAQ", "Recap"][idx],
-    prompt: `${inputs.businessName || "Business"} ${inputs.primaryGoal} post: ${inputs.productDescription}`,
-    proposal: `Post idea: ${inputs.productDescription.slice(0, 55)}... with CTA to your website`,
-  }));
-}
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { TrendingUp, DollarSign, Target, Users } from "lucide-react";
+import { Navbar } from "@/components/Navbar";
 
 export default function DashboardPage() {
-  const [inputs, setInputs] = useState<CampaignInputs>(defaultInputs);
-  const [showResults, setShowResults] = useState(false);
-
-  const captions = useMemo(() => buildCaptionVariations(inputs), [inputs]);
-  const weeklyPlan = useMemo(() => buildWeeklyPlan(inputs), [inputs]);
-
-  const metrics = useMemo(() => {
-    if (!showResults) return null;
-    const base = 2 + Math.min(4, inputs.productDescription.length / 30);
-    return {
-      ctr: (base + 0.5).toFixed(1) + "%",
-      cpc: (0.28 + Math.max(0, 1 - inputs.productDescription.length / 120) * 0.4).toFixed(2),
-      roas: (3 + Math.min(2, inputs.productDescription.length / 80)).toFixed(1),
-    };
-  }, [inputs, showResults]);
-
-  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setShowResults(true);
+  // Mock data - in a real app, this would come from an API
+  const businessSummary = {
+    name: "TechStart Solutions",
+    industry: "SaaS",
+    audience: "Small Business Owners",
+    status: "Active Campaign",
   };
 
+  const kpis = [
+    {
+      title: "CTR",
+      value: "3.2%",
+      change: "+0.8%",
+      icon: TrendingUp,
+      color: "text-green-600",
+    },
+    {
+      title: "CPC",
+      value: "$0.45",
+      change: "-$0.12",
+      icon: DollarSign,
+      color: "text-blue-600",
+    },
+    {
+      title: "ROAS",
+      value: "4.1x",
+      change: "+0.3x",
+      icon: Target,
+      color: "text-purple-600",
+    },
+    {
+      title: "Engagement",
+      value: "12.5%",
+      change: "+2.1%",
+      icon: Users,
+      color: "text-orange-600",
+    },
+  ];
+
+  const insights = [
+    "Your tech audience responds best to educational content about productivity tools.",
+    "Peak engagement times are Tuesday and Thursday mornings.",
+    "Consider increasing budget for LinkedIn campaigns targeting decision-makers.",
+  ];
+
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
-      <div className="mx-auto max-w-4xl rounded-xl bg-white p-8 shadow-lg">
-        <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold">Weekly Growth Planner</h1>
-          <Link href="/">Home</Link>
+    <div className="min-h-screen bg-slate-50">
+      <Navbar />
+
+      <main className="mx-auto max-w-7xl px-4 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-slate-900">Dashboard</h1>
+          <p className="text-slate-600">Monitor your AI-powered growth campaigns</p>
         </div>
 
-        <p className="mt-2 text-slate-600">
-          Generate weekly posts, caption variants, and an instant performance snapshot.
-        </p>
-
-        <form onSubmit={onSubmit} className="mt-6 space-y-4">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <label className="block">
-              <span className="text-sm font-semibold">Business Name</span>
-              <input
-                onChange={(e) => setInputs((s) => ({ ...s, businessName: e.target.value }))}
-                value={inputs.businessName}
-                className="mt-1 w-full rounded border px-3 py-2"
-                placeholder="Blossom Bakes"
-                required
-              />
-            </label>
-            <label className="block">
-              <span className="text-sm font-semibold">Primary Goal</span>
-              <select
-                value={inputs.primaryGoal}
-                onChange={(e) => setInputs((s) => ({ ...s, primaryGoal: e.target.value }))}
-                className="mt-1 w-full rounded border px-3 py-2"
-              >
-                <option>Brand awareness</option>
-                <option>Lead generation</option>
-                <option>Website traffic</option>
-                <option>Product launches</option>
-              </select>
-            </label>
-          </div>
-
-          <label className="block">
-            <span className="text-sm font-semibold">Product / Service Description</span>
-            <textarea
-              value={inputs.productDescription}
-              onChange={(e) => setInputs((s) => ({ ...s, productDescription: e.target.value }))}
-              className="mt-1 w-full rounded border px-3 py-2"
-              rows={4}
-              placeholder="Describe what you want to promote and with what tone..."
-              required
-            />
-          </label>
-
-          <label className="block">
-            <span className="text-sm font-semibold">Tone</span>
-            <input
-              value={inputs.tone}
-              onChange={(e) => setInputs((s) => ({ ...s, tone: e.target.value }))}
-              className="mt-1 w-full rounded border px-3 py-2"
-              placeholder="Friendly and upbeat"
-            />
-          </label>
-
-          <button
-            type="submit"
-            className="rounded bg-gradient-to-r from-green-500 to-emerald-500 px-5 py-2 text-white hover:from-green-600 hover:to-emerald-600"
-          >
-            Create Plan & Captions
-          </button>
-        </form>
-
-        {showResults && (
-          <div className="mt-8 space-y-6">
-            <section className="rounded border border-slate-200 bg-slate-50 p-4">
-              <h2 className="text-xl font-semibold">7-day Content Calendar</h2>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                {weeklyPlan.map((item) => (
-                  <div key={item.day} className="rounded border border-slate-200 p-3">
-                    <p className="text-md font-semibold">{item.day}</p>
-                    <p className="text-sm text-slate-600">{item.theme}</p>
-                    <p className="mt-1 text-sm text-slate-700">{item.proposal}</p>
-                  </div>
-                ))}
+        {/* Business Summary */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle>Business Overview</CardTitle>
+            <CardDescription>Your current campaign status and key metrics</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div>
+                <p className="text-sm font-medium text-slate-500">Business Name</p>
+                <p className="text-lg font-semibold">{businessSummary.name}</p>
               </div>
-            </section>
-
-            <section className="rounded border border-slate-200 bg-slate-50 p-4">
-              <h2 className="text-xl font-semibold">Caption Variations</h2>
-              <ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-700">
-                {captions.map((c, idx) => (
-                  <li key={idx} className="rounded border border-dashed border-slate-300 p-3">
-                    {c}
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            <section className="rounded border border-slate-200 bg-slate-50 p-4">
-              <h2 className="text-xl font-semibold">Mock Performance Dashboard</h2>
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded bg-white p-3 shadow-sm">
-                  <p className="text-sm text-slate-500">CTR</p>
-                  <p className="text-2xl font-bold text-indigo-600">{metrics?.ctr ?? "--"}</p>
-                </div>
-                <div className="rounded bg-white p-3 shadow-sm">
-                  <p className="text-sm text-slate-500">CPC</p>
-                  <p className="text-2xl font-bold text-emerald-600">${metrics?.cpc ?? "--"}</p>
-                </div>
-                <div className="rounded bg-white p-3 shadow-sm">
-                  <p className="text-sm text-slate-500">ROAS</p>
-                  <p className="text-2xl font-bold text-amber-600">{metrics?.roas ?? "--"}x</p>
-                </div>
+              <div>
+                <p className="text-sm font-medium text-slate-500">Industry</p>
+                <p className="text-lg font-semibold">{businessSummary.industry}</p>
               </div>
-            </section>
-          </div>
-        )}
-      </div>
+              <div>
+                <p className="text-sm font-medium text-slate-500">Target Audience</p>
+                <p className="text-lg font-semibold">{businessSummary.audience}</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-slate-500">Status</p>
+                <p className="text-lg font-semibold text-green-600">{businessSummary.status}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* KPI Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          {kpis.map((kpi) => (
+            <Card key={kpi.title}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">{kpi.title}</CardTitle>
+                <kpi.icon className={`h-4 w-4 ${kpi.color}`} />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{kpi.value}</div>
+                <p className="text-xs text-muted-foreground">
+                  <span className={kpi.change.startsWith('+') ? 'text-green-600' : 'text-red-600'}>
+                    {kpi.change}
+                  </span>
+                  {' '}from last week
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* AI Insights */}
+        <Card>
+          <CardHeader>
+            <CardTitle>AI Insights</CardTitle>
+            <CardDescription>Personalized recommendations based on your performance data</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-3">
+              {insights.map((insight, index) => (
+                <li key={index} className="flex items-start space-x-3">
+                  <div className="flex-shrink-0 w-2 h-2 bg-blue-600 rounded-full mt-2"></div>
+                  <p className="text-slate-700">{insight}</p>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      </main>
     </div>
   );
 }

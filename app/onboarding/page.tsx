@@ -1,153 +1,193 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Navbar } from "@/components/Navbar";
 
-type BusinessInputs = {
-  website: string;
-  name: string;
-  industry: string;
-  audience: string;
-  offerings: string;
-};
+const onboardingSchema = z.object({
+  businessName: z.string().min(1, "Business name is required"),
+  website: z.string().url("Please enter a valid URL").optional().or(z.literal("")),
+  industry: z.string().min(1, "Industry is required"),
+  targetAudience: z.string().min(1, "Target audience is required"),
+  products: z.string().min(1, "Products/Services description is required"),
+});
 
-const defaultInputs: BusinessInputs = {
-  website: "",
-  name: "",
-  industry: "",
-  audience: "",
-  offerings: "",
-};
+type OnboardingForm = z.infer<typeof onboardingSchema>;
 
 export default function OnboardingPage() {
-  const [inputs, setInputs] = useState<BusinessInputs>(defaultInputs);
-  const [confirmed, setConfirmed] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [formData, setFormData] = useState<OnboardingForm | null>(null);
 
-  const profile = useMemo(() => {
-    if (!confirmed) return null;
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<OnboardingForm>({
+    resolver: zodResolver(onboardingSchema),
+  });
 
-    const tone = `Growth-ready ${inputs.industry} business targeting ${inputs.audience}.`;
-    return {
-      headline: `${inputs.name} - AI Growth Profile`,
-      summary: `Website: ${inputs.website || "(not provided)"}. ${tone} Core product: ${inputs.offerings}`,
-      recommendedStrategy: `Focus on 3 weekly content pillars: brand story, top features, customer outcomes. Post 1x/day using caption engine and evergreen reposting.`,
-    };
-  }, [confirmed, inputs]);
-
-  const handleInput = (field: keyof BusinessInputs, value: string) => {
-    setConfirmed(false);
-    setInputs((prev) => ({ ...prev, [field]: value }));
+  const onSubmit = (data: OnboardingForm) => {
+    setFormData(data);
+    setIsSubmitted(true);
   };
 
-  return (
-    <div className="min-h-screen bg-slate-50 p-6">
-      <div className="mx-auto max-w-3xl bg-white p-8 shadow-lg rounded-xl">
-        <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold">Business Onboarding</h1>
-          <Link href="/">Back home</Link>
-        </div>
-
-        <p className="mt-2 text-slate-600">Enter key business details for intelligent plan generation.</p>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setConfirmed(true);
-          }}
-          className="mt-6 space-y-4"
-        >
-          <label className="block">
-            <span className="text-sm font-semibold">Business Name</span>
-            <input
-              type="text"
-              value={inputs.name}
-              onChange={(e) => handleInput("name", e.target.value)}
-              className="mt-1 w-full rounded border px-3 py-2"
-              placeholder="e.g., Blossom Bakes"
-              required
-            />
-          </label>
-
-          <label className="block">
-            <span className="text-sm font-semibold">Website URL</span>
-            <input
-              type="url"
-              value={inputs.website}
-              onChange={(e) => handleInput("website", e.target.value)}
-              className="mt-1 w-full rounded border px-3 py-2"
-              placeholder="https://yourbusiness.com"
-            />
-          </label>
-
-          <label className="block">
-            <span className="text-sm font-semibold">Industry / Category</span>
-            <input
-              type="text"
-              value={inputs.industry}
-              onChange={(e) => handleInput("industry", e.target.value)}
-              className="mt-1 w-full rounded border px-3 py-2"
-              placeholder="e.g., F&B, SaaS, Fashion"
-              required
-            />
-          </label>
-
-          <label className="block">
-            <span className="text-sm font-semibold">Target Audience</span>
-            <input
-              type="text"
-              value={inputs.audience}
-              onChange={(e) => handleInput("audience", e.target.value)}
-              className="mt-1 w-full rounded border px-3 py-2"
-              placeholder="e.g., young professionals, students"
-              required
-            />
-          </label>
-
-          <label className="block">
-            <span className="text-sm font-semibold">Products / Services</span>
-            <textarea
-              value={inputs.offerings}
-              onChange={(e) => handleInput("offerings", e.target.value)}
-              className="mt-1 w-full rounded border px-3 py-2"
-              placeholder="Describe key offerings"
-              rows={3}
-              required
-            />
-          </label>
-
-          <button
-            type="submit"
-            className="rounded bg-gradient-to-r from-indigo-500 to-sky-500 px-6 py-2 text-white hover:from-indigo-600 hover:to-sky-600"
-          >
-            Generate Business Profile
-          </button>
-        </form>
-
-        {profile && (
-          <section className="mt-8 rounded border border-slate-200 bg-slate-50 p-4">
-            <h2 className="text-xl font-semibold">AI-generated Business Profile</h2>
-            <p className="mt-2 font-semibold text-slate-700">{profile.headline}</p>
-            <p className="mt-1 text-slate-600">{profile.summary}</p>
-            <p className="mt-3 text-slate-600">{profile.recommendedStrategy}</p>
-            <div className="mt-4 flex gap-2">
-              <Link
-                href="/dashboard"
-                className="rounded bg-green-500 px-4 py-2 text-white hover:bg-green-600"
-              >
-                Continue to Dashboard
-              </Link>
-              <button
-                onClick={() => {
-                  setConfirmed(false);
-                }}
-                className="rounded border border-slate-300 px-4 py-2 hover:bg-slate-100"
-              >
-                Edit Inputs
-              </button>
+  if (isSubmitted && formData) {
+    return (
+      <div className="min-h-screen bg-slate-50">
+        <Navbar showBack backHref="/" backLabel="Home" />
+        <div className="flex items-center justify-center p-4">
+        <Card className="w-full max-w-2xl">
+          <CardHeader>
+            <CardTitle className="text-2xl">Business Profile Generated</CardTitle>
+            <CardDescription>
+              AI has analyzed your business information and created a growth profile.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <h3 className="font-semibold text-lg">{formData.businessName}</h3>
+              <p className="text-slate-600">
+                Website: {formData.website || "Not provided"}
+              </p>
+              <p className="text-slate-600">
+                Industry: {formData.industry}
+              </p>
+              <p className="text-slate-600">
+                Target Audience: {formData.targetAudience}
+              </p>
+              <p className="text-slate-600 mt-2">
+                Products/Services: {formData.products}
+              </p>
             </div>
-          </section>
-        )}
+            <div className="bg-slate-100 p-4 rounded-lg">
+              <h4 className="font-semibold mb-2">AI Recommendations</h4>
+              <p className="text-sm text-slate-700">
+                Based on your {formData.industry} business targeting {formData.targetAudience},
+                we recommend focusing on educational content about {formData.products.toLowerCase()}
+                with a mix of storytelling and practical tips.
+              </p>
+            </div>
+            <div className="flex space-x-4">
+              <Button onClick={() => setIsSubmitted(false)} variant="outline">
+                Edit Profile
+              </Button>
+              <Link href="/dashboard">
+                <Button className="bg-gradient-to-r from-blue-600 to-purple-600">
+                  Continue to Dashboard
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
       </div>
+    </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <Navbar showBack backHref="/" backLabel="Home" />
+
+      <main className="mx-auto max-w-2xl px-4 py-16">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-3xl">Business Onboarding</CardTitle>
+            <CardDescription>
+              Tell us about your business so we can create personalized growth strategies.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              <div>
+                <label htmlFor="businessName" className="block text-sm font-medium text-slate-700 mb-2">
+                  Business Name
+                </label>
+                <Input
+                  id="businessName"
+                  {...register("businessName")}
+                  placeholder="Enter your business name"
+                />
+                {errors.businessName && (
+                  <p className="text-red-500 text-sm mt-1">{errors.businessName.message}</p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="website" className="block text-sm font-medium text-slate-700 mb-2">
+                  Website URL
+                </label>
+                <Input
+                  id="website"
+                  type="url"
+                  {...register("website")}
+                  placeholder="https://yourwebsite.com"
+                />
+                {errors.website && (
+                  <p className="text-red-500 text-sm mt-1">{errors.website.message}</p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="industry" className="block text-sm font-medium text-slate-700 mb-2">
+                  Industry / Category
+                </label>
+                <Input
+                  id="industry"
+                  {...register("industry")}
+                  placeholder="e.g., Technology, Retail, Healthcare"
+                />
+                {errors.industry && (
+                  <p className="text-red-500 text-sm mt-1">{errors.industry.message}</p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="targetAudience" className="block text-sm font-medium text-slate-700 mb-2">
+                  Target Audience
+                </label>
+                <Input
+                  id="targetAudience"
+                  {...register("targetAudience")}
+                  placeholder="e.g., Young professionals, Small business owners"
+                />
+                {errors.targetAudience && (
+                  <p className="text-red-500 text-sm mt-1">{errors.targetAudience.message}</p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="products" className="block text-sm font-medium text-slate-700 mb-2">
+                  Products / Services
+                </label>
+                <Textarea
+                  id="products"
+                  {...register("products")}
+                  placeholder="Describe your main products or services"
+                  rows={4}
+                />
+                {errors.products && (
+                  <p className="text-red-500 text-sm mt-1">{errors.products.message}</p>
+                )}
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                size="lg"
+              >
+                Generate Business Profile
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </main>
     </div>
   );
 }
